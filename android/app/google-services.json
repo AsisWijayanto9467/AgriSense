@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "911040602418",
+    "project_id": "agrisense-a60ba",
+    "storage_bucket": "agrisense-a60ba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:911040602418:android:c7c28e495fd602ebcd372b",
+        "android_client_info": {
+          "package_name": "com.example.agrisense"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEqyn6ksBXg7YUctz08bdnv_xPJg3YXSE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
