@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../features/auth/presentation/providers/auth_provider.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
@@ -7,6 +8,12 @@ import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/register_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/my_plant/presentation/screens/my_plant_screen.dart';
+import '../features/my_plant/presentation/screens/add_plant_screen.dart';
+import '../features/my_plant/presentation/screens/plant_detail_screen.dart';
+import '../features/my_plant/presentation/screens/add_schedule_screen.dart'; 
+import '../features/my_plant/presentation/screens/add_growth_screen.dart';   
+import '../features/my_plant/presentation/screens/edit_plant_screen.dart'; // ⭐ IMPORT BARU
+import '../features/my_plant/presentation/providers/plant_provider.dart';
 import '../features/scan/presentation/screens/scan_screen.dart';
 import '../features/chatbot/presentation/screens/chatbot_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
@@ -18,79 +25,93 @@ class AppRouter {
       initialLocation: '/welcome',
       debugLogDiagnostics: true,
       refreshListenable: auth,
-
       redirect: (context, state) {
         final isLoggedIn = auth.isAuthenticated;
         final loc = state.matchedLocation;
         final isAuthPage =
             loc == '/welcome' || loc == '/login' || loc == '/register';
-
         if (auth.status == AuthStatus.unknown) return null;
         if (!isLoggedIn && !isAuthPage) return '/welcome';
         if (isLoggedIn && isAuthPage) return '/home';
         return null;
       },
-
       routes: [
-        GoRoute(
-          path: '/welcome',
-          builder: (context, state) => const WelcomeScreen(),
-        ),
-        GoRoute(
-          path: '/login',
-          builder: (context, state) => const LoginScreen(),
-        ),
-        GoRoute(
-          path: '/register',
-          builder: (context, state) => const RegisterScreen(),
-        ),
+        GoRoute(path: '/welcome', builder: (c, s) => const WelcomeScreen()),
+        GoRoute(path: '/login', builder: (c, s) => const LoginScreen()),
+        GoRoute(path: '/register', builder: (c, s) => const RegisterScreen()),
 
-        // ===== MAIN APP (dengan bottom nav) =====
         StatefulShellRoute.indexedStack(
-          builder: (context, state, navigationShell) {
-            return MainLayout(navigationShell: navigationShell);
-          },
+          builder: (context, state, navigationShell) =>
+              MainLayout(navigationShell: navigationShell),
           branches: [
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: '/home',
-                  builder: (context, state) => const HomeScreen(),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: '/plants',
-                  builder: (context, state) => const MyPlantScreen(),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: '/scan',
-                  builder: (context, state) => const ScanScreen(),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: '/chatbot',
-                  builder: (context, state) => const ChatbotScreen(),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: '/profile',
-                  builder: (context, state) => const ProfileScreen(),
-                ),
-              ],
-            ),
+            // Home
+            StatefulShellBranch(routes: [
+              GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
+            ]),
+            // My Plant
+            StatefulShellBranch(routes: [
+              GoRoute(
+                path: '/plants',
+                builder: (c, s) => const MyPlantScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    builder: (c, s) => ChangeNotifierProvider(
+                      create: (_) => PlantProvider()..startListening(),
+                      child: const AddPlantScreen(),
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (c, s) => ChangeNotifierProvider(
+                      create: (_) => PlantProvider()..startListening(),
+                      child: PlantDetailScreen(
+                        plantId: s.pathParameters['id']!,
+                      ),
+                    ),
+                    routes: [
+                      // ⭐ RUTE EDIT TANAMAN
+                      GoRoute(
+                        path: 'edit',
+                        builder: (c, s) => ChangeNotifierProvider(
+                          create: (_) => PlantProvider()..startListening(),
+                          child: EditPlantScreen(
+                            plantId: s.pathParameters['id']!,
+                          ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'add-schedule',
+                        builder: (c, s) => AddScheduleScreen(
+                          plantId: s.pathParameters['id']!,
+                          plantName: s.extra as String? ?? 'Tanaman',
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'add-growth',
+                        builder: (c, s) => AddGrowthScreen(
+                          plantId: s.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ]),
+            // Scan
+            StatefulShellBranch(routes: [
+              GoRoute(path: '/scan', builder: (c, s) => const ScanScreen()),
+            ]),
+            // Chatbot
+            StatefulShellBranch(routes: [
+              GoRoute(
+                  path: '/chatbot', builder: (c, s) => const ChatbotScreen()),
+            ]),
+            // Profile
+            StatefulShellBranch(routes: [
+              GoRoute(
+                  path: '/profile', builder: (c, s) => const ProfileScreen()),
+            ]),
           ],
         ),
       ],
