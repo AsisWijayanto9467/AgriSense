@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSense — Scan Result</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075E42',
+        'on-primary': '#FFFFFF',
+        'secondary': '#13865B',
+        'on-secondary': '#FFFFFF',
+        'accent': '#DDF3E7',
+        'on-accent': '#075E42',
+        'primary-container': '#DDF3E7',
+        'on-primary-container': '#075E42',
+        'background': '#F7F8F6',
+        'on-background': '#202923',
+        'surface': '#FFFFFF',
+        'on-surface': '#202923',
+        'surface-container-low': '#FBFCFA',
+        'surface-container': '#F0F1EF',
+        'surface-variant': '#E9F3EB',
+        'on-surface-variant': '#57615A',
+        'secondary-text': '#7B847E',
+        'outline': '#DBE5DD',
+        'outline-variant': '#E9F3EB',
+        'healthy': '#36A66B',
+        'on-healthy': '#2C2C2C',
+        'healthy-container': '#DDF3E7',
+        'on-healthy-container': '#075E42',
+        'warning': '#F4B860',
+        'on-warning': '#202923',
+        'warning-container': '#FEF3E2',
+        'on-warning-container': '#7A4B08',
+        'error': '#E76F6F',
+        'on-error': '#202923',
+        'error-container': '#FDECEC',
+        'on-error-container': '#931D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="px-gutter-lg pt-gutter-lg pb-gutter-md flex items-center justify-between gap-3 sticky top-0 bg-background z-30">
+      <a href="../scan/Scan.html" aria-label="Back to Scanner" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline text-on-surface hover:bg-surface-variant transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <h1 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">AI Scan Result</h1>
+      <span class="w-10"></span>
+    </header>
+
+    <main class="px-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Analyzed Image & Primary Finding -->
+      <section class="bg-surface rounded-2xl overflow-hidden border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.06)]">
+        <div class="relative h-48">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAYmz5GEQAjNF1xmd1swi_vXnFT8ZoX7JziWciReyq2V6yaU4F3rjO4KjVfQRz_yLEl8oA6-1m8zziiqXxMfTCTPtQr7ryliBcDnr9igZeZ0C3FV8PeXu8vrPnZ6VdJeLB_cT4zkaRirUQLMgv-IHX5xzwNtYDYji6AA-SdwGhAVZIOt9yrhwWIJ6-CO1M_3L21SqZFI7sMmcfX-hqZ3jvYF-VPRZ-6-UPgefz5GyqWeaX0UmWAzPa0SQ" alt="Analyzed chili pepper leaf" class="w-full h-full object-cover">
+          <span class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-surface text-primary font-mono text-mono-md tabular-nums shadow-sm" data-design-text-token="mono-md">
+            87% Match
+          </span>
+        </div>
+
+        <div class="p-gutter-lg flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="font-label text-label-sm text-secondary" data-design-text-token="label-sm">Cabai Rawit · Capsicum frutescens</p>
+              <h2 class="font-headline text-headline-md text-on-surface mt-0.5" data-design-text-token="headline-md">Possible Early Leaf Spot</h2>
+            </div>
+            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>Moderate
+            </span>
+          </div>
+
+          <div class="bg-warning-container rounded-xl p-3 flex items-start gap-2">
+            <span class="material-symbols-outlined text-on-warning-container text-[18px] mt-0.5 shrink-0" aria-hidden="true">info</span>
+            <p class="font-body text-body-sm text-on-warning-container text-pretty" data-design-text-token="body-sm">
+              AI results are possible findings based on visual patterns, not a guaranteed diagnosis.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Indicators & Explanation -->
+      <section class="bg-surface rounded-2xl p-gutter-lg border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.05)] flex flex-col gap-3">
+        <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Visual Indicators</h3>
+        <ul class="flex flex-col gap-2">
+          <li class="flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Small circular tan-to-brown spots with slightly darker borders on mature leaves.</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-secondary text-[18px] mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+            <span class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Often triggered by prolonged morning humidity or water splash on lower foliage.</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Recommended Next Steps -->
+      <section class="bg-surface rounded-2xl p-gutter-lg border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.05)] flex flex-col gap-3">
+        <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Recommended Next Steps</h3>
+        <ol class="flex flex-col gap-2.5">
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-primary font-label text-label-sm inline-flex items-center justify-center shrink-0">1</span>
+            <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">Gently trim the 2–3 affected lower leaves and dispose of them away from the garden bed.</p>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-primary font-label text-label-sm inline-flex items-center justify-center shrink-0">2</span>
+            <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">Water directly at the soil base in the morning rather than overhead spraying.</p>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-primary font-label text-label-sm inline-flex items-center justify-center shrink-0">3</span>
+            <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">Monitor nearby leaves over the next 4 days and ask AgriSense AI if spots spread.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <a href="../plant-detail/PlantDetail.html" class="py-3 px-4 rounded-full bg-primary text-on-primary font-label text-label-md inline-flex items-center justify-center gap-1.5 shadow-sm hover:bg-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_add</span>
+          <span data-design-text-token="label-md">Save Result</span>
+        </a>
+        <a href="../my-plant/MyPlant.html" class="py-3 px-4 rounded-full bg-primary-container text-on-primary-container font-label text-label-md inline-flex items-center justify-center gap-1.5 hover:bg-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">Add to My Plants</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Primary Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline shadow-[0_-4px_20px_rgba(7,94,66,0.06)] px-2 pt-2 pb-3 z-40">
+      <div class="grid grid-cols-5 items-end">
+        <a href="../home/Home.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../my-plant/MyPlant.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">potted_plant</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">My Plant</span>
+        </a>
+        <a href="../scan/Scan.html" aria-current="page" class="flex flex-col items-center gap-1 -mt-5">
+          <span class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_6px_18px_rgba(7,94,66,0.28)] border-4 border-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[26px]">center_focus_strong</span>
+          </span>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Scan</span>
+        </a>
+        <a href="../chatbot/Chatbot.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">chat_bubble</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Chatbot</span>
+        </a>
+        <a href="../profile/Profile.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">person</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

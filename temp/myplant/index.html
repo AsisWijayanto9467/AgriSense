@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSense — My Plants</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075E42',
+        'on-primary': '#FFFFFF',
+        'secondary': '#13865B',
+        'on-secondary': '#FFFFFF',
+        'accent': '#DDF3E7',
+        'on-accent': '#075E42',
+        'primary-container': '#DDF3E7',
+        'on-primary-container': '#075E42',
+        'background': '#F7F8F6',
+        'on-background': '#202923',
+        'surface': '#FFFFFF',
+        'on-surface': '#202923',
+        'surface-container-low': '#FBFCFA',
+        'surface-container': '#F0F1EF',
+        'surface-variant': '#E9F3EB',
+        'on-surface-variant': '#57615A',
+        'secondary-text': '#7B847E',
+        'outline': '#DBE5DD',
+        'outline-variant': '#E9F3EB',
+        'healthy': '#36A66B',
+        'on-healthy': '#2C2C2C',
+        'healthy-container': '#DDF3E7',
+        'on-healthy-container': '#075E42',
+        'warning': '#F4B860',
+        'on-warning': '#202923',
+        'warning-container': '#FEF3E2',
+        'on-warning-container': '#7A4B08',
+        'error': '#E76F6F',
+        'on-error': '#202923',
+        'error-container': '#FDECEC',
+        'on-error-container': '#931D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="px-gutter-lg pt-gutter-xl pb-gutter-md flex items-start justify-between gap-3">
+      <div>
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">My Plants</h1>
+        <p class="font-body text-body-md text-on-surface-variant mt-0.5" data-design-text-token="body-md">Manage and monitor your plants</p>
+      </div>
+      <button id="toggle-empty-btn" type="button" onclick="toggleEmptyState()" class="shrink-0 px-3 py-1.5 rounded-full bg-surface border border-outline font-label text-label-sm text-on-surface-variant hover:bg-surface-variant transition-colors duration-state-change">
+        <span id="toggle-empty-label" data-design-text-token="label-sm">Empty State</span>
+      </button>
+    </header>
+
+    <main class="px-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Primary Actions Row: + Add Plant & Explore Plants -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <a href="../explore-plants/ExplorePlants.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-primary text-on-primary font-label text-label-md shadow-sm hover:bg-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-md">Add Plant</span>
+        </a>
+
+        <a href="../explore-plants/ExplorePlants.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-full bg-primary-container text-on-primary-container font-label text-label-md hover:bg-outline transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+          <span data-design-text-token="label-md">Explore Plants</span>
+        </a>
+      </div>
+
+      <!-- Search & Sort Controls -->
+      <div class="flex items-center gap-2">
+        <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="flex-1 flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface border border-outline focus-within:border-primary">
+          <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search your plants..." class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+        </label>
+        <button type="button" aria-label="Filter and sort plants" class="shrink-0 w-11 h-11 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:bg-surface-variant transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">tune</span>
+        </button>
+      </div>
+
+      <!-- Category Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 -mx-gutter-lg px-gutter-lg">
+        <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="shrink-0 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-md whitespace-nowrap">
+          <span data-design-text-token="label-md">All (12)</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="shrink-0 px-4 py-2 rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-md whitespace-nowrap">
+          <span data-design-text-token="label-md">Vegetables</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="shrink-0 px-4 py-2 rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-md whitespace-nowrap">
+          <span data-design-text-token="label-md">Fruits</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="shrink-0 px-4 py-2 rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-md whitespace-nowrap">
+          <span data-design-text-token="label-md">Herbs</span>
+        </button>
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="shrink-0 px-4 py-2 rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-md whitespace-nowrap">
+          <span data-design-text-token="label-md">Indoor</span>
+        </button>
+      </div>
+
+      <!-- Populated Plant Collection List -->
+      <section id="plant-list-section" aria-label="Registered Plants" class="flex flex-col gap-3">
+        <!-- Card 1: Cabai Rawit -->
+        <a href="../plant-detail/PlantDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface rounded-2xl p-3 border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.05)] flex items-center gap-3.5 hover:border-secondary transition-colors duration-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpK96B5xKBJ_R1q2aK4Qh6rtDzFBkILBt-19nebldQqGWyKsX_UPcRKko_RNBRzwUOSQaBzu4GeIG_hpYWybdWQs_ckbBV5T9CLyjFLmDEoeV-J4Cu4RETn9TVK5SLWz3v6uEOW05nzSrHUgcT2APfPcs32EeQf56WLMRHFydbSjKbZloahuwYp--wVmVLxtIKEv1U1wbQShBeQ22Xpk-m1uE3xw3vELpVsd05xK_Ngskb4HU" alt="Cabai Rawit" class="w-20 h-20 rounded-md object-cover shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-1">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Cabai Rawit</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Vegetable · 45 days old</p>
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-healthy-container text-on-healthy-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-healthy"></span>Healthy
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 text-primary pt-1">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">water_drop</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Next: Check Soil Moisture · Today</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 2: Roma Tomato -->
+        <a href="../plant-detail/PlantDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface rounded-2xl p-3 border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.05)] flex items-center gap-3.5 hover:border-secondary transition-colors duration-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBvRdo6GbflNiWYC0VBuH-9sXLVXr_hSfFvm_oFUqa6drUGk51sC5Pe1DX9SnXO_gLoUda2463bAXk-Uu8HTHGTrm_-8_vDWQVulZeIoVdSXpE8M23nLwuw0fTPuBr4m7Pi7GsqYTue4s1a-QWEPLe_nKcMMuexm09JDxd_D0fUybWLFKq8ZQHXI7gXQ6PNV35vEZTuBtcbUP4zpspT16zlbyjS_Uf6X37HSLj5Me9GENKFvzi7" alt="Roma Tomato" class="w-20 h-20 rounded-md object-cover shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-1">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Roma Tomato</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Vegetable · 32 days old</p>
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>Attention
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 text-on-warning-container pt-1">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">sprinkler</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Next: Watering · Today 17:00</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 3: Bayam Hijau -->
+        <a href="../plant-detail/PlantDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface rounded-2xl p-3 border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.05)] flex items-center gap-3.5 hover:border-secondary transition-colors duration-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCAFq93XcTYNsawg5BXlFk3FY2hfUJ0f0LxiEylfdr0JilMc2FUcRX_s9MZSLTCN_AvUF12430BzO2uGNW5ATtxh2gN6LgMJ8n2jxoVc-w4IrQ_7PTWlT0JEecAf2cMeFAwXAQ2nFfh_ouFP8yCp9S6_5yxEOj9nTFpwUeiGLxkeTXNsEYaJ6EFqcgmXqM6Ksrd4Tw1b-IZiE3vZXKwHQKNRkfUKFjA6-fDNKqhArhTIxjmu3-oog" alt="Bayam Hijau" class="w-20 h-20 rounded-md object-cover shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-1">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bayam Hijau</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Vegetable · 18 days old</p>
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-healthy-container text-on-healthy-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-healthy"></span>Healthy
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 text-on-surface-variant pt-1">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">visibility</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Next: Leaf Inspection · 29 Nov</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Card 4: Aloe Vera -->
+        <a href="../plant-detail/PlantDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface rounded-2xl p-3 border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.05)] flex items-center gap-3.5 hover:border-secondary transition-colors duration-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA3DqvK-FWJbiXL3fLt3c0GocWaeqxody4nORvLAMRNcvbJfeq89Q8P4jPOGcV645_kOyfnLRX1YsECe7zzpOqFvIr0iO8ArhVDNLXHJarSk0C_xchSukbksjQHdBRzbLsB4B1nY79LbqzrjaU_mY6WHqYH-rjsytvL87_QzJj8JavLF2hqmht2Pc107QQl73gxqNDaTXPDOhdUwfE5RErlsjYTJ-zfbrZYAWT-VsSRkXc4MQ" alt="Aloe Vera" class="w-20 h-20 rounded-md object-cover shrink-0">
+          <div class="flex-1 min-w-0 flex flex-col gap-1">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aloe Vera</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Indoor · 4 months old</p>
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-healthy-container text-on-healthy-container font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-healthy"></span>Healthy
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 text-on-surface-variant pt-1">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">water_drop</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Next: Light Watering · 02 Dec</span>
+            </div>
+          </div>
+        </a>
+      </section>
+
+      <!-- Empty State (Toggleable) -->
+      <section id="empty-state-section" class="hidden bg-surface rounded-2xl p-gutter-xl border border-outline-variant text-center flex-col items-center gap-4 py-10">
+        <span class="w-16 h-16 rounded-full bg-primary-container text-primary inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">potted_plant</span>
+        </span>
+        <div class="flex flex-col gap-1.5 max-w-[260px]">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">No plants registered yet</h2>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Start building your digital garden to track growth, care schedules, and leaf health.
+          </p>
+        </div>
+        <div class="flex flex-col w-full gap-2.5 pt-2">
+          <a href="../explore-plants/ExplorePlants.html" class="w-full py-3 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Add Your First Plant</span>
+          </a>
+          <a href="../explore-plants/ExplorePlants.html" class="w-full py-3 rounded-full bg-primary-container text-on-primary-container font-label text-label-md inline-flex items-center justify-center gap-2">
+            <span data-design-text-token="label-md">Browse Plant Catalog</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Primary Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface border-t border-outline shadow-[0_-4px_20px_rgba(7,94,66,0.06)] px-2 pt-2 pb-3 z-40">
+      <div class="grid grid-cols-5 items-end">
+        <a href="../home/Home.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../my-plant/MyPlant.html" aria-current="page" class="flex flex-col items-center gap-1 py-1 text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">potted_plant</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">My Plant</span>
+        </a>
+        <a href="../scan/Scan.html" class="flex flex-col items-center gap-1 -mt-5">
+          <span class="w-14 h-14 rounded-full bg-primary text-on-primary shadow-[0_6px_18px_rgba(7,94,66,0.28)] border-4 border-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[26px]">center_focus_strong</span>
+          </span>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Scan</span>
+        </a>
+        <a href="../chatbot/Chatbot.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">chat_bubble</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Chatbot</span>
+        </a>
+        <a href="../profile/Profile.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">person</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    function toggleEmptyState() {
+      const list = document.getElementById('plant-list-section');
+      const empty = document.getElementById('empty-state-section');
+      const label = document.getElementById('toggle-empty-label');
+      const isEmpty = empty.classList.contains('hidden');
+      if (isEmpty) {
+        list.classList.add('hidden');
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        label.textContent = 'Show Plants';
+      } else {
+        empty.classList.add('hidden');
+        empty.classList.remove('flex');
+        list.classList.remove('hidden');
+        label.textContent = 'Empty State';
+      }
+    }
+  </script>
+
+
+</body></html>

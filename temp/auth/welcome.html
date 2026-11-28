@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSense — Welcome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075E42',
+        'on-primary': '#FFFFFF',
+        'secondary': '#13865B',
+        'on-secondary': '#FFFFFF',
+        'accent': '#DDF3E7',
+        'on-accent': '#075E42',
+        'primary-container': '#DDF3E7',
+        'on-primary-container': '#075E42',
+        'background': '#F7F8F6',
+        'on-background': '#202923',
+        'surface': '#FFFFFF',
+        'on-surface': '#202923',
+        'surface-container-low': '#FBFCFA',
+        'surface-container': '#F0F1EF',
+        'surface-variant': '#E9F3EB',
+        'on-surface-variant': '#57615A',
+        'secondary-text': '#7B847E',
+        'outline': '#DBE5DD',
+        'outline-variant': '#E9F3EB',
+        'healthy': '#36A66B',
+        'on-healthy': '#2C2C2C',
+        'healthy-container': '#DDF3E7',
+        'on-healthy-container': '#075E42',
+        'warning': '#F4B860',
+        'on-warning': '#202923',
+        'warning-container': '#FEF3E2',
+        'on-warning-container': '#7A4B08',
+        'error': '#E76F6F',
+        'on-error': '#202923',
+        'error-container': '#FDECEC',
+        'on-error-container': '#931D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col justify-between px-gutter-lg py-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Brand Header -->
+    <header class="flex items-center justify-center pt-2">
+      <div class="inline-flex items-center gap-2.5">
+        <span class="w-10 h-10 rounded-xl bg-primary text-on-primary inline-flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">eco</span>
+        </span>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">AgriSense</span>
+      </div>
+    </header>
+
+    <!-- Botanical Hero Visual & Value Proposition -->
+    <main class="flex flex-col gap-gutter-xl my-auto py-gutter-lg">
+      <div class="relative rounded-2xl overflow-hidden bg-primary-container border border-outline-variant shadow-[0_8px_28px_rgba(7,94,66,0.10)]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDLI5OxOWHzOhxOQ37WWLV5G1jCX0tbfiTj3ep_eSfMMgHkzgJHQtfZDVolvlLLLshpt3Rb7u0QuSVFBakHvZfrYM8RRSY7QHUQFaukfoBcKkzm-6I7vixvZLrlIxsAKbSMSGkjyVP0gDzEbwPF6YSH0IS8_6RHKDAJERAGGei416CWpVBy99UjQYcGq3DBTpSgD60jONeCwUIoQRywROFYM4Cq1EV5m1vFMRtf99pq6XPs4Z8TxzZPMxw" alt="Healthy green plants thriving in morning sunlight" class="w-full h-72 object-cover">
+        <div class="absolute bottom-3 left-3 right-3 bg-surface/95 rounded-xl p-3 border border-outline-variant flex items-center gap-3 shadow-sm">
+          <span class="w-9 h-9 rounded-lg bg-healthy-container text-on-healthy-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">psychiatry</span>
+          </span>
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-on-surface" data-design-text-token="label-md">AI Plant Health Assistant</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Instant leaf checks &amp; daily care</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center flex flex-col gap-3 px-2">
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Grow Smarter with AgriSense
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+          Monitor your plants, detect potential diseases, and discover smarter ways to care for your garden.
+        </p>
+      </div>
+    </main>
+
+    <!-- Primary & Secondary Actions -->
+    <footer class="flex flex-col gap-3 pb-2">
+      <a href="../auth-register/Register.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-3.5 px-6 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 shadow-sm hover:bg-secondary active:scale-[0.98] transition-colors transition-transform duration-state-change">
+        <span data-design-text-token="label-lg">Get Started</span>
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+      </a>
+
+      <a href="../auth-login/Login.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full py-3.5 px-6 rounded-full bg-primary-container text-on-primary-container font-label text-label-lg inline-flex items-center justify-center hover:bg-outline active:scale-[0.98] transition-colors transition-transform duration-state-change">
+        <span data-design-text-token="label-lg">I Already Have an Account</span>
+      </a>
+    </footer>
+  </div>
+
+
+</body></html>

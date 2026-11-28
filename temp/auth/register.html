@@ -1,0 +1,362 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSense — Create Account</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#075E42',
+        'on-primary': '#FFFFFF',
+        'secondary': '#13865B',
+        'on-secondary': '#FFFFFF',
+        'accent': '#DDF3E7',
+        'on-accent': '#075E42',
+        'primary-container': '#DDF3E7',
+        'on-primary-container': '#075E42',
+        'background': '#F7F8F6',
+        'on-background': '#202923',
+        'surface': '#FFFFFF',
+        'on-surface': '#202923',
+        'surface-container-low': '#FBFCFA',
+        'surface-container': '#F0F1EF',
+        'surface-variant': '#E9F3EB',
+        'on-surface-variant': '#57615A',
+        'secondary-text': '#7B847E',
+        'outline': '#DBE5DD',
+        'outline-variant': '#E9F3EB',
+        'healthy': '#36A66B',
+        'on-healthy': '#2C2C2C',
+        'healthy-container': '#DDF3E7',
+        'on-healthy-container': '#075E42',
+        'warning': '#F4B860',
+        'on-warning': '#202923',
+        'warning-container': '#FEF3E2',
+        'on-warning-container': '#7A4B08',
+        'error': '#E76F6F',
+        'on-error': '#202923',
+        'error-container': '#FDECEC',
+        'on-error-container': '#931D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-background flex flex-col justify-between px-gutter-lg py-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <a href="../auth-welcome/Welcome.html" aria-label="Back to Welcome" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline text-on-surface hover:bg-surface-variant transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+
+        <div class="inline-flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-primary text-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+          </span>
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">AgriSense</span>
+        </div>
+
+        <span class="w-10"></span>
+      </div>
+
+      <div class="pt-1">
+        <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Create Your Account</h1>
+        <p class="font-body text-body-md text-on-surface-variant mt-1" data-design-text-token="body-md">Join AgriSense and start growing smarter.</p>
+      </div>
+    </header>
+
+    <!-- Registration Form -->
+    <main class="flex flex-col gap-4 my-gutter-md">
+      <!-- Success Banner -->
+      <div id="reg-success-banner" class="hidden rounded-xl bg-healthy-container border border-healthy p-3.5 flex items-center gap-2.5" role="status">
+        <span class="material-symbols-outlined text-on-healthy-container text-[20px] shrink-0" aria-hidden="true">check_circle</span>
+        <div class="flex-1">
+          <p class="font-label text-label-md text-on-healthy-container" data-design-text-token="label-md">Account created</p>
+          <p class="font-body text-body-sm text-on-healthy-container" data-design-text-token="body-sm">Welcome to AgriSense! Preparing your dashboard...</p>
+        </div>
+      </div>
+
+      <form id="register-form" onsubmit="handleRegisterSubmit(event)" novalidate class="bg-surface rounded-2xl p-gutter-lg border border-outline-variant shadow-[0_2px_12px_rgba(7,94,66,0.05)] flex flex-col gap-3.5">
+        <!-- Full Name -->
+        <div class="flex flex-col gap-1.5">
+          <label for="reg-name" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full Name</label>
+          <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface-container-low border border-outline focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">person</span>
+            <input id="reg-name" type="text" autocomplete="name" placeholder="Enter your full name" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+          </div>
+        </div>
+
+        <!-- Email Address -->
+        <div class="flex flex-col gap-1.5">
+          <label for="reg-email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email Address</label>
+          <div id="reg-email-box" class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface-container-low border border-outline focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">mail</span>
+            <input id="reg-email" type="email" inputmode="email" autocomplete="email" placeholder="Enter your email address" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+          </div>
+          <p id="reg-email-error" role="alert" class="hidden font-body text-body-sm text-on-error-container bg-error-container px-3 py-1.5 rounded-lg flex items-center gap-1.5" data-design-text-token="body-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+            <span>Enter a valid email address.</span>
+          </p>
+        </div>
+
+        <!-- Password + Strength Indicator -->
+        <div class="flex flex-col gap-1.5">
+          <label for="reg-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</label>
+          <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface-container-low border border-outline focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">lock</span>
+            <input id="reg-password" type="password" autocomplete="new-password" placeholder="Create a password" oninput="updateStrength(this.value)" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+            <button type="button" onclick="toggleRegPassword(&#39;reg-password&#39;, this)" aria-label="Toggle password visibility" class="text-on-surface-variant hover:text-primary p-0.5">
+              <span class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+
+          <!-- Password Strength Indicator -->
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <div class="grid grid-cols-4 gap-1.5 flex-1">
+              <span id="str-1" class="h-1.5 rounded-full bg-healthy"></span>
+              <span id="str-2" class="h-1.5 rounded-full bg-healthy"></span>
+              <span id="str-3" class="h-1.5 rounded-full bg-healthy"></span>
+              <span id="str-4" class="h-1.5 rounded-full bg-outline"></span>
+            </div>
+            <span id="str-label" class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Good</span>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="flex flex-col gap-1.5">
+          <label for="reg-confirm" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm Password</label>
+          <div id="reg-confirm-box" class="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-surface-container-low border border-outline focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">lock</span>
+            <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Confirm your password" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+            <button type="button" onclick="toggleRegPassword(&#39;reg-confirm&#39;, this)" aria-label="Toggle confirm password visibility" class="text-on-surface-variant hover:text-primary p-0.5">
+              <span class="material-symbols-outlined text-[20px]">visibility</span>
+            </button>
+          </div>
+          <p id="reg-confirm-error" role="alert" class="hidden font-body text-body-sm text-on-error-container bg-error-container px-3 py-1.5 rounded-lg flex items-center gap-1.5" data-design-text-token="body-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+            <span>Passwords do not match.</span>
+          </p>
+        </div>
+
+        <!-- Terms Checkbox -->
+        <label class="flex items-start gap-2.5 cursor-pointer pt-0.5">
+          <input id="reg-terms" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded border-outline text-primary focus:ring-primary">
+          <span class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            I agree to the <span class="font-label text-primary">Terms of Service</span> and <span class="font-label text-primary">Privacy Policy</span>.
+          </span>
+        </label>
+
+        <!-- Primary Create Account Button -->
+        <button id="reg-submit-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-3.5 px-6 rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-2 shadow-sm hover:bg-secondary active:scale-[0.98] transition-colors transition-transform duration-state-change">
+          <span id="reg-btn-spinner" class="hidden w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin"></span>
+          <span id="reg-btn-label" data-design-text-token="label-lg">Create Account</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-3 py-0.5">
+          <span class="flex-1 h-px bg-outline-variant"></span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">OR SIGN UP WITH</span>
+          <span class="flex-1 h-px bg-outline-variant"></span>
+        </div>
+
+        <!-- Google Sign Up -->
+        <a href="../home/Home.html" class="w-full py-3 px-4 rounded-full bg-surface border border-outline text-on-surface font-label text-label-md inline-flex items-center justify-center gap-2.5 hover:bg-surface-container-low transition-colors duration-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"></path>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
+          </svg>
+          <span data-design-text-token="label-md">Sign Up with Google</span>
+        </a>
+      </form>
+
+      <!-- Interactive State Preview Strip -->
+      <div class="flex items-center justify-center gap-1.5 flex-wrap">
+        <button type="button" onclick="setRegState(&#39;default&#39;)" class="px-2.5 py-1 rounded-full bg-surface border border-outline font-label text-label-sm text-on-surface-variant hover:border-primary">
+          <span data-design-text-token="label-sm">Default</span>
+        </button>
+        <button type="button" onclick="setRegState(&#39;mismatch&#39;)" class="px-2.5 py-1 rounded-full bg-surface border border-outline font-label text-label-sm text-on-surface-variant hover:border-primary">
+          <span data-design-text-token="label-sm">Mismatch Error</span>
+        </button>
+        <button type="button" onclick="setRegState(&#39;loading&#39;)" class="px-2.5 py-1 rounded-full bg-surface border border-outline font-label text-label-sm text-on-surface-variant hover:border-primary">
+          <span data-design-text-token="label-sm">Loading</span>
+        </button>
+        <button type="button" onclick="setRegState(&#39;success&#39;)" class="px-2.5 py-1 rounded-full bg-surface border border-outline font-label text-label-sm text-on-surface-variant hover:border-primary">
+          <span data-design-text-token="label-sm">Success</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center pb-2">
+      <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+        Already have an account?
+        <a href="../auth-login/Login.html" class="font-label text-label-md text-primary hover:underline ml-1" data-design-text-token="label-md">Sign In</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    function toggleRegPassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function updateStrength(val) {
+      const bars = ['str-1', 'str-2', 'str-3', 'str-4'].map(id => document.getElementById(id));
+      const label = document.getElementById('str-label');
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+      bars.forEach((b, i) => {
+        b.classList.remove('bg-healthy', 'bg-warning', 'bg-error', 'bg-outline');
+        if (i < score) {
+          b.classList.add(score <= 1 ? 'bg-error' : score === 2 ? 'bg-warning' : 'bg-healthy');
+        } else {
+          b.classList.add('bg-outline');
+        }
+      });
+      label.textContent = val.length ? labels[Math.max(0, score - 1)] : 'Good';
+    }
+
+    function setRegState(state) {
+      const emailErr = document.getElementById('reg-email-error');
+      const confErr = document.getElementById('reg-confirm-error');
+      const emailBox = document.getElementById('reg-email-box');
+      const confBox = document.getElementById('reg-confirm-box');
+      const spinner = document.getElementById('reg-btn-spinner');
+      const btnLabel = document.getElementById('reg-btn-label');
+      const successBanner = document.getElementById('reg-success-banner');
+
+      emailErr.classList.add('hidden');
+      confErr.classList.add('hidden');
+      emailBox.classList.remove('border-error');
+      confBox.classList.remove('border-error');
+      spinner.classList.add('hidden');
+      btnLabel.textContent = 'Create Account';
+      successBanner.classList.add('hidden');
+
+      if (state === 'mismatch') {
+        document.getElementById('reg-name').value = 'Asis Pratama';
+        document.getElementById('reg-email').value = 'asis.pratama@agrisense.id';
+        document.getElementById('reg-password').value = 'AgriSense2026!';
+        document.getElementById('reg-confirm').value = 'AgriSense123';
+        confErr.classList.remove('hidden');
+        confBox.classList.add('border-error');
+      } else if (state === 'loading') {
+        spinner.classList.remove('hidden');
+        btnLabel.textContent = 'Creating Account...';
+      } else if (state === 'success') {
+        document.getElementById('reg-name').value = 'Asis Pratama';
+        document.getElementById('reg-email').value = 'asis.pratama@agrisense.id';
+        successBanner.classList.remove('hidden');
+      } else {
+        document.getElementById('reg-name').value = '';
+        document.getElementById('reg-email').value = '';
+        document.getElementById('reg-password').value = '';
+        document.getElementById('reg-confirm').value = '';
+      }
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass = document.getElementById('reg-password').value;
+      const conf = document.getElementById('reg-confirm').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('reg-email-error').classList.remove('hidden');
+        document.getElementById('reg-email-box').classList.add('border-error');
+        return;
+      }
+      if (pass !== conf || pass.length < 6) {
+        setRegState('mismatch');
+        return;
+      }
+      setRegState('loading');
+      setTimeout(() => {
+        setRegState('success');
+        setTimeout(() => { window.location.href = '../home/Home.html'; }, 700);
+      }, 600);
+    }
+  </script>
+
+
+</body></html>
