@@ -116,14 +116,7 @@ class _MyPlantScreenState extends State<MyPlantScreen> {
                   child: SizedBox(
                     height: 48,
                     child: ElevatedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content:
-                                Text('Explore Plants akan tersedia nanti'),
-                          ),
-                        );
-                      },
+                      onPressed: () => context.push('/plants/explore'),
                       icon: const Icon(Icons.explore_outlined, size: 18),
                       label: const Text(
                         'Explore Plants',

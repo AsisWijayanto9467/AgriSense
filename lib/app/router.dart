@@ -12,7 +12,9 @@ import '../features/my_plant/presentation/screens/add_plant_screen.dart';
 import '../features/my_plant/presentation/screens/plant_detail_screen.dart';
 import '../features/my_plant/presentation/screens/add_schedule_screen.dart'; 
 import '../features/my_plant/presentation/screens/add_growth_screen.dart';   
-import '../features/my_plant/presentation/screens/edit_plant_screen.dart'; // ⭐ IMPORT BARU
+import '../features/my_plant/presentation/screens/edit_plant_screen.dart'; 
+import '../features/my_plant/presentation/screens/explore_plants_screen.dart'; // ⭐ TAMBAHKAN
+import '../features/my_plant/presentation/screens/species_detail_screen.dart'; // ⭐ TAMBAHKAN
 import '../features/my_plant/presentation/providers/plant_provider.dart';
 import '../features/scan/presentation/screens/scan_screen.dart';
 import '../features/chatbot/presentation/screens/chatbot_screen.dart';
@@ -54,6 +56,19 @@ class AppRouter {
                 path: '/plants',
                 builder: (c, s) => const MyPlantScreen(),
                 routes: [
+                  // ⭐ RUTE EXPLORE DAN DETAIL SPESIES
+                  GoRoute(
+                    path: 'explore',
+                    builder: (c, s) => const ExplorePlantsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':speciesId',
+                        builder: (c, s) => SpeciesDetailScreen(
+                          speciesId: int.parse(s.pathParameters['speciesId']!),
+                        ),
+                      ),
+                    ],
+                  ),
                   GoRoute(
                     path: 'add',
                     builder: (c, s) => ChangeNotifierProvider(
@@ -70,7 +85,6 @@ class AppRouter {
                       ),
                     ),
                     routes: [
-                      // ⭐ RUTE EDIT TANAMAN
                       GoRoute(
                         path: 'edit',
                         builder: (c, s) => ChangeNotifierProvider(
