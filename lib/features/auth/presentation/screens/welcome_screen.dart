@@ -67,8 +67,8 @@ class WelcomeScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: AppColors.primaryContainer,
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                  color: AppColors.outlineVariant),
+                              border:
+                                  Border.all(color: AppColors.outlineVariant),
                               boxShadow: [
                                 BoxShadow(
                                   color: const Color(0xFF075E42)
@@ -84,8 +84,8 @@ class WelcomeScreen extends StatelessWidget {
                                 SizedBox(
                                   height: 288,
                                   width: double.infinity,
-                                  child: Image.network(
-                                    'https://lh3.googleusercontent.com/aida/ALJJyrDLI5OxOWHzOhxOQ37WWLV5G1jCX0tbfiTj3ep_eSfMMgHkzgJHQtfZDVolvlLLLshpt3Rb7u0QuSVFBakHvZfrYM8RRSY7QHUQFaukfoBcKkzm-6I7vixvZLrlIxsAKbSMSGkjyVP0gDzEbwPF6YSH0IS8_6RHKDAJERAGGei416CWpVBy99UjQYcGq3DBTpSgD60jONeCwUIoQRywROFYM4Cq1EV5m1vFMRtf99pq6XPs4Z8TxzZPMxw',
+                                  child: Image.asset(
+                                    'assets/images/welcome.jpg',
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Container(
                                       color: AppColors.primaryContainer,
@@ -109,8 +109,7 @@ class WelcomeScreen extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color:
                                           AppColors.surface.withOpacity(0.95),
-                                      borderRadius:
-                                          BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
                                           color: AppColors.outlineVariant),
                                     ),
@@ -120,16 +119,14 @@ class WelcomeScreen extends StatelessWidget {
                                           width: 36,
                                           height: 36,
                                           decoration: BoxDecoration(
-                                            color:
-                                                AppColors.healthyContainer,
+                                            color: AppColors.healthyContainer,
                                             borderRadius:
                                                 BorderRadius.circular(8),
                                           ),
                                           child: const Icon(
                                             Icons.psychology,
                                             size: 20,
-                                            color:
-                                                AppColors.onHealthyContainer,
+                                            color: AppColors.onHealthyContainer,
                                           ),
                                         ),
                                         const SizedBox(width: 12),
@@ -153,8 +150,8 @@ class WelcomeScreen extends StatelessWidget {
                                                 'Instant leaf checks & daily care',
                                                 style: TextStyle(
                                                   fontSize: 12,
-                                                  color: AppColors
-                                                      .onSurfaceVariant,
+                                                  color:
+                                                      AppColors.onSurfaceVariant,
                                                   letterSpacing: 0.1,
                                                   height: 17 / 12,
                                                 ),

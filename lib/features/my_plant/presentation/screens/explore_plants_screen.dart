@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../data/plant_species_repository.dart';
 import '../../domain/plant_species.dart';
@@ -14,28 +15,52 @@ class ExplorePlantsScreen extends StatefulWidget {
 class _ExplorePlantsScreenState extends State<ExplorePlantsScreen> {
   final _searchCtrl = TextEditingController();
   final _repository = PlantSpeciesRepository();
+  final ScrollController _scrollController = ScrollController();
 
   List<PlantSpecies> _plants = [];
   bool _isLoading = true;
   String _error = '';
 
+  // Variabel untuk Pagination
+  int _page = 1;
+  bool _isLoadMore = false;
+  bool _hasMore = true;
+  String _currentQuery = '';
+
   @override
   void initState() {
     super.initState();
     _fetchPlants();
+
+    // Listener deteksi scroll mentok bawah
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        _loadMorePlants();
+      }
+    });
   }
 
   Future<void> _fetchPlants([String query = '']) async {
     setState(() {
       _isLoading = true;
       _error = '';
+      _page = 1; // Reset ke halaman 1
+      _hasMore = true;
+      _currentQuery = query;
     });
+
     try {
-      final results = await _repository.fetchSpeciesList(query: query);
+      final results = await _repository.fetchSpeciesList(
+        query: query,
+        page: _page,
+      );
       if (!mounted) return;
       setState(() {
         _plants = results;
         _isLoading = false;
+        // Perenual API biasanya mengembalikan 30 data per halaman. Jika kurang, berarti habis.
+        _hasMore = results.length >= 30;
       });
     } catch (e) {
       if (!mounted) return;
@@ -46,9 +71,44 @@ class _ExplorePlantsScreenState extends State<ExplorePlantsScreen> {
     }
   }
 
+  // Fungsi untuk meload data selanjutnya
+  Future<void> _loadMorePlants() async {
+    // Jangan load jika sedang loading, data habis, atau sedang error
+    if (_isLoadMore || !_hasMore || _isLoading || _error.isNotEmpty) return;
+
+    setState(() {
+      _isLoadMore = true;
+    });
+
+    try {
+      final nextPage = _page + 1;
+      final results = await _repository.fetchSpeciesList(
+        query: _currentQuery,
+        page: nextPage,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _page = nextPage;
+        _plants.addAll(results);
+        _isLoadMore = false;
+        _hasMore = results.length >= 30;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadMore = false;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal memuat data baru: $e')));
+    }
+  }
+
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -147,26 +207,55 @@ class _ExplorePlantsScreenState extends State<ExplorePlantsScreen> {
                         )
                       : _plants.isEmpty
                           ? const Center(child: Text('Tanaman tidak ditemukan.'))
-                          : GridView.builder(
-                              padding:
-                                  const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                              // ⭐ Tinggi kartu tetap mengikuti konten (tanpa gap)
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisExtent: 216,
-                                crossAxisSpacing: 12,
-                                mainAxisSpacing: 12,
-                              ),
-                              itemCount: _plants.length,
-                              itemBuilder: (context, index) {
-                                final plant = _plants[index];
-                                return _SpeciesCard(
-                                  plant: plant,
-                                  onTap: () => context
-                                      .push('/plants/explore/${plant.id}'),
-                                );
-                              },
+                          // ⭐ PERUBAHAN UTAMA DI SINI: CustomScrollView
+                          : CustomScrollView(
+                              controller: _scrollController,
+                              slivers: [
+                                // 1. Grid Tanaman
+                                SliverPadding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                                  sliver: SliverGrid(
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisExtent: 216,
+                                      crossAxisSpacing: 12,
+                                      mainAxisSpacing: 12,
+                                    ),
+                                    delegate: SliverChildBuilderDelegate(
+                                      (context, index) {
+                                        final plant = _plants[index];
+                                        return _SpeciesCard(
+                                          plant: plant,
+                                          onTap: () => context.push(
+                                              '/plants/explore/${plant.id}'),
+                                        );
+                                      },
+                                      childCount: _plants.length,
+                                    ),
+                                  ),
+                                ),
+
+                                // 2. Indikator Loading di Tengah Layar
+                                if (_isLoadMore)
+                                  const SliverToBoxAdapter(
+                                    child: Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(vertical: 24),
+                                      child: Center(
+                                        child: CircularProgressIndicator(
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                // 3. Spacing bawah
+                                const SliverToBoxAdapter(
+                                  child: SizedBox(height: 16),
+                                ),
+                              ],
                             ),
             ),
           ],
@@ -176,7 +265,7 @@ class _ExplorePlantsScreenState extends State<ExplorePlantsScreen> {
   }
 }
 
-// ===== CARD UNTUK GRID =====
+// ===== CARD UNTUK GRID (Tidak Ada Perubahan) =====
 class _SpeciesCard extends StatelessWidget {
   final PlantSpecies plant;
   final VoidCallback onTap;

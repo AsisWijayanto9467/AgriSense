@@ -51,6 +51,26 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icons/app_icon.jpg"
+  min_sdk_android: 21 # Sesuaikan dengan minSdk project Anda
+  
+  # Opsional: Khusus Android 13+ (Adaptive Icons)
+  # adaptive_icon_background: "#ffffff" # Bisa warna hex atau path gambar
+  # adaptive_icon_foreground: "assets/icons/app_icon_foreground.png"
+
+  # Opsional: Khusus untuk icon Web
+  web:
+    generate: true
+    image_path: "assets/icons/app_icon.jpg"
+    background_color: "#hexcolor"
+    theme_color: "#hexcolor"

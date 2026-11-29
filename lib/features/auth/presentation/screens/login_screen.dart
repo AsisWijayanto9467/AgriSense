@@ -152,8 +152,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(16),
                     child: Stack(
                       children: [
-                        Image.network(
-                          'https://lh3.googleusercontent.com/aida/ALJJyrDLI5OxOWHzOhxOQ37WWLV5G1jCX0tbfiTj3ep_eSfMMgHkzgJHQtfZDVolvlLLLshpt3Rb7u0QuSVFBakHvZfrYM8RRSY7QHUQFaukfoBcKkzm-6I7vixvZLrlIxsAKbSMSGkjyVP0gDzEbwPF6YSH0IS8_6RHKDAJERAGGei416CWpVBy99UjQYcGq3DBTpSgD60jONeCwUIoQRywROFYM4Cq1EV5m1vFMRtf99pq6XPs4Z8TxzZPMxw',
+                        Image.asset(
+                          'assets/images/login.jpg',
                           height: 96,
                           width: double.infinity,
                           fit: BoxFit.cover,
@@ -216,8 +216,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               if (v == null || v.trim().isEmpty) {
                                 return 'Please enter a valid email address.';
                               }
-                              final ok = RegExp(
-                                      r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                              final ok = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
                                   .hasMatch(v.trim());
                               if (!ok) {
                                 return 'Please enter a valid email address.';
@@ -227,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Password (TANPA onSubmitted)
+                          // Password
                           _AuthField(
                             label: 'Password',
                             hint: 'Enter your password',
@@ -250,8 +249,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Checkbox(
                                 value: _rememberMe,
-                                onChanged: (v) => setState(
-                                    () => _rememberMe = v ?? true),
+                                onChanged: (v) =>
+                                    setState(() => _rememberMe = v ?? true),
                                 activeColor: AppColors.primary,
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.shrinkWrap,
@@ -316,63 +315,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                             ),
                           ),
-                          const SizedBox(height: 16),
-
-                          // Divider
-                          Row(
-                            children: const [
-                              Expanded(
-                                  child: Divider(
-                                      color: AppColors.outlineVariant)),
-                              Padding(
-                                padding:
-                                    EdgeInsets.symmetric(horizontal: 12),
-                                child: Text(
-                                  'OR CONTINUE WITH',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.onSurfaceVariant,
-                                    letterSpacing: 0.25,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                  child: Divider(
-                                      color: AppColors.outlineVariant)),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Google button (placeholder)
-                          SizedBox(
-                            height: 48,
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                        'Google Sign-In akan tersedia nanti'),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.g_mobiledata,
-                                  size: 28, color: Color(0xFF4285F4)),
-                              label: const Text(
-                                'Continue with Google',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.onSurface,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                shape: const StadiumBorder(),
-                                side: const BorderSide(
-                                    color: AppColors.outline),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -414,7 +356,7 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 // ============================================================
-// WIDGET BANTU (tidak berubah)
+// WIDGET BANTU
 // ============================================================
 class _CircleIconButton extends StatelessWidget {
   final IconData icon;
@@ -425,8 +367,7 @@ class _CircleIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      shape: const CircleBorder(
-          side: BorderSide(color: AppColors.outline)),
+      shape: const CircleBorder(side: BorderSide(color: AppColors.outline)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
@@ -494,8 +435,7 @@ class _AuthField extends StatelessWidget {
               fontSize: 14,
               color: AppColors.onSurfaceVariant,
             ),
-            prefixIcon: Icon(icon,
-                size: 20, color: AppColors.onSurfaceVariant),
+            prefixIcon: Icon(icon, size: 20, color: AppColors.onSurfaceVariant),
             suffixIcon: onToggleObscure != null
                 ? IconButton(
                     icon: Icon(
@@ -508,8 +448,8 @@ class _AuthField extends StatelessWidget {
                 : null,
             filled: true,
             fillColor: AppColors.surfaceContainerLow,
-            contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: AppColors.outline),
