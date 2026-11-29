@@ -63,7 +63,23 @@ class AuthRepository {
     await _auth.sendPasswordResetEmail(email: email.trim());
   }
 
-  // ⭐ Update nama — pakai set(merge: true) agar aman
+  /// Ambil photoBase64 & displayName dari Firestore.
+  /// Juga membaca field lama ("profile.photoBase64") yang terbuat oleh bug sebelumnya.
+  Future<({String? photoBase64, String? displayName})> fetchProfile(
+      String uid) async {
+    final doc = await _firestore.collection('users').doc(uid).get();
+    final data = doc.data();
+    if (data == null) return (photoBase64: null, displayName: null);
+
+    final nested = (data['profile'] as Map<String, dynamic>?) ?? {};
+    final photo = (nested['photoBase64'] ?? data['profile.photoBase64'])
+        as String?;
+    final name = (nested['displayName'] ?? data['profile.displayName'])
+        as String?;
+    return (photoBase64: photo, displayName: name);
+  }
+
+  // ⭐ FIX: pakai map bersarang, bukan key bertitik
   Future<void> updateDisplayName(String name) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('User tidak ditemukan');
@@ -72,25 +88,22 @@ class AuthRepository {
     await user.reload();
 
     await _firestore.collection('users').doc(user.uid).set({
-      'profile.displayName': name.trim(),
+      'profile': {'displayName': name.trim()},
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
 
-  // ⭐ Update foto — Base64 di Firestore (tanpa Storage)
+  // ⭐ FIX: pakai map bersarang, bukan key bertitik
   Future<void> updatePhoto(Uint8List bytes) async {
     final user = _auth.currentUser;
     if (user == null) throw Exception('User tidak ditemukan');
 
-    // Cek ukuran (Firestore max 1MB per dokumen, sisakan ruang)
     if (bytes.length > 700 * 1024) {
       throw Exception('Foto terlalu besar (max ~700KB setelah kompres)');
     }
 
-    final base64String = base64Encode(bytes);
-
     await _firestore.collection('users').doc(user.uid).set({
-      'profile.photoBase64': base64String,
+      'profile': {'photoBase64': base64Encode(bytes)},
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }

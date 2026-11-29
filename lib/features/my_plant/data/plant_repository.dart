@@ -1,6 +1,7 @@
 import 'package:agrisense/features/my_plant/domain/growth_recored.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../domain/plant.dart';
 import '../domain/care_schedule.dart';
 
@@ -9,8 +10,8 @@ class PlantRepository {
   final FirebaseAuth _auth;
 
   PlantRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid {
     final u = _auth.currentUser;
@@ -28,9 +29,10 @@ class PlantRepository {
     return _plantsRef
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => Plant.fromMap(d.id, d.data()))
-            .toList());
+        .map(
+          (snap) =>
+              snap.docs.map((d) => Plant.fromMap(d.id, d.data())).toList(),
+        );
   }
 
   Future<Plant> addPlant(Plant plant) async {
@@ -73,7 +75,10 @@ class PlantRepository {
   // CONDITION UPDATE
   // ==========================================
   Future<void> updateCondition(
-      String plantId, String? photoBase64, String note) async {
+    String plantId,
+    String? photoBase64,
+    String note,
+  ) async {
     await _plantsRef.doc(plantId).update({
       'conditionPhotoBase64': photoBase64,
       'conditionNote': note,
@@ -84,11 +89,33 @@ class PlantRepository {
   // ==========================================
   // SCHEDULE (SUB-COLLECTION)
   // ==========================================
-  Future<void> addSchedule(String plantId, CareSchedule schedule) async {
-    await _plantsRef
+  // ⭐ sekarang mengembalikan id jadwal
+  Future<String> addSchedule(String plantId, CareSchedule schedule) async {
+    final ref = await _plantsRef
         .doc(plantId)
         .collection('schedules')
         .add(schedule.toMap());
+    return ref.id;
+  }
+
+  // ⭐ BARU
+  Future<List<CareSchedule>> getSchedules(String plantId) async {
+    final snap = await _plantsRef.doc(plantId).collection('schedules').get();
+    return snap.docs.map((d) => CareSchedule.fromMap(d.id, d.data())).toList();
+  }
+
+  // ⭐ BARU: semua jadwal milik user (untuk menjadwalkan ulang)
+  Future<List<({Plant plant, CareSchedule schedule})>> getAllSchedules() async {
+    final plants = await _plantsRef.get();
+    final out = <({Plant plant, CareSchedule schedule})>[];
+    for (final p in plants.docs) {
+      final plant = Plant.fromMap(p.id, p.data());
+      final schedules = await getSchedules(p.id);
+      for (final s in schedules) {
+        out.add((plant: plant, schedule: s));
+      }
+    }
+    return out;
   }
 
   Stream<List<CareSchedule>> streamSchedules(String plantId) {
@@ -97,9 +124,11 @@ class PlantRepository {
         .collection('schedules')
         .orderBy('startDate', descending: true)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => CareSchedule.fromMap(d.id, d.data()))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => CareSchedule.fromMap(d.id, d.data()))
+              .toList(),
+        );
   }
 
   Future<void> deleteSchedule(String plantId, String scheduleId) async {
@@ -111,7 +140,10 @@ class PlantRepository {
   }
 
   Future<void> toggleScheduleStatus(
-      String plantId, String scheduleId, bool isCompleted) async {
+    String plantId,
+    String scheduleId,
+    bool isCompleted,
+  ) async {
     await _plantsRef
         .doc(plantId)
         .collection('schedules')
@@ -123,10 +155,7 @@ class PlantRepository {
   // GROWTH TRACKING (SUB-COLLECTION)
   // ==========================================
   Future<void> addGrowthRecord(String plantId, GrowthRecord record) async {
-    await _plantsRef
-        .doc(plantId)
-        .collection('growths')
-        .add(record.toMap());
+    await _plantsRef.doc(plantId).collection('growths').add(record.toMap());
   }
 
   Stream<List<GrowthRecord>> streamGrowths(String plantId) {
@@ -135,16 +164,14 @@ class PlantRepository {
         .collection('growths')
         .orderBy('recordedAt', descending: true)
         .snapshots()
-        .map((snap) => snap.docs
-            .map((d) => GrowthRecord.fromMap(d.id, d.data()))
-            .toList());
+        .map(
+          (snap) => snap.docs
+              .map((d) => GrowthRecord.fromMap(d.id, d.data()))
+              .toList(),
+        );
   }
 
   Future<void> deleteGrowthRecord(String plantId, String recordId) async {
-    await _plantsRef
-        .doc(plantId)
-        .collection('growths')
-        .doc(recordId)
-        .delete();
+    await _plantsRef.doc(plantId).collection('growths').doc(recordId).delete();
   }
 }

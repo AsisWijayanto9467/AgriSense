@@ -19,6 +19,11 @@ import '../features/my_plant/presentation/providers/plant_provider.dart';
 import '../features/scan/presentation/screens/scan_screen.dart';
 import '../features/chatbot/presentation/screens/chatbot_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
+import '../features/scan/domain/scan_result.dart';
+import '../features/scan/presentation/providers/scan_provider.dart';
+import '../features/scan/presentation/screens/scan_screen.dart';
+import '../features/scan/presentation/screens/scan_result_screen.dart';
+import '../features/scan/presentation/screens/scan_history_screen.dart';
 import 'layouts/main_layout.dart';
 
 class AppRouter {
@@ -114,7 +119,29 @@ class AppRouter {
             ]),
             // Scan
             StatefulShellBranch(routes: [
-              GoRoute(path: '/scan', builder: (c, s) => const ScanScreen()),
+              GoRoute(
+                path: '/scan',
+                builder: (c, s) => ChangeNotifierProvider(
+                  create: (_) => ScanProvider(),
+                  child: const ScanScreen(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'result',
+                    builder: (c, s) => ChangeNotifierProvider(
+                      create: (_) => ScanProvider(),
+                      child: ScanResultScreen(result: s.extra as ScanResult),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'history',
+                    builder: (c, s) => ChangeNotifierProvider(
+                      create: (_) => ScanProvider()..startListening(),
+                      child: const ScanHistoryScreen(),
+                    ),
+                  ),
+                ],
+              ),
             ]),
             // Chatbot
             StatefulShellBranch(routes: [

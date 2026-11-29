@@ -1,16 +1,18 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+
 import '../../data/plant_repository.dart';
 import '../../domain/plant.dart';
 import '../../domain/care_schedule.dart';
-import '../../domain/growth_recored.dart'; 
+import '../../domain/growth_recored.dart';
 import '../../../../core/utils/notification_helper.dart';
 
 class PlantProvider extends ChangeNotifier {
   final PlantRepository _repository;
 
   PlantProvider({PlantRepository? repository})
-      : _repository = repository ?? PlantRepository();
+    : _repository = repository ?? PlantRepository();
 
   PlantRepository get repository => _repository;
 
@@ -99,6 +101,15 @@ class PlantProvider extends ChangeNotifier {
 
   Future<bool> deletePlant(String id) async {
     try {
+      // batalkan semua notifikasi milik tanaman ini
+      try {
+        final schedules = await _repository.getSchedules(id);
+        for (final s in schedules) {
+          await NotificationHelper.cancelSchedule(s.id);
+        }
+      } catch (e) {
+        debugPrint('⚠️ Gagal membatalkan notifikasi tanaman: $e');
+      }
       await _repository.deletePlant(id);
       return true;
     } catch (e) {
@@ -109,56 +120,19 @@ class PlantProvider extends ChangeNotifier {
     }
   }
 
-  // ==========================================
-  // CONDITION
-  // ==========================================
-  Future<bool> updateCondition(
-      String plantId, String? photoBase64, String note) async {
+  // ⭐ plantName sekarang diperlukan
+  Future<bool> addSchedule(
+    String plantId,
+    CareSchedule schedule, {
+    required String plantName,
+  }) async {
     try {
-      await _repository.updateCondition(plantId, photoBase64, note);
-      return true;
-    } catch (e) {
-      _errorMessage = 'Gagal update kondisi: $e';
-      debugPrint('❌ updateCondition: $e');
-      notifyListeners();
-      return false;
-    }
-  }
-
-  // ==========================================
-  // SCHEDULE (DENGAN LOGIKA NOTIFIKASI)
-  // ==========================================
-  Future<bool> addSchedule(String plantId, CareSchedule schedule) async {
-    try {
-      await _repository.addSchedule(plantId, schedule);
+      final scheduleId = await _repository.addSchedule(plantId, schedule);
       try {
-        final now = DateTime.now();
-        final timeParts = schedule.reminderTime.split(RegExp(r'[: ]'));
-        int hour = int.parse(timeParts[0]);
-        int minute = int.parse(timeParts[1]);
-        
-        if (schedule.reminderTime.contains('PM') && hour != 12) hour += 12;
-        if (schedule.reminderTime.contains('AM') && hour == 12) hour = 0;
-
-        DateTime scheduledDate = DateTime(
-          schedule.startDate.year,
-          schedule.startDate.month,
-          schedule.startDate.day,
-          hour,
-          minute,
-        );
-
-        if (scheduledDate.isBefore(now) && schedule.scheduleType == 'Daily') {
-          scheduledDate = scheduledDate.add(const Duration(days: 1));
-        }
-
-        await NotificationHelper.scheduleNotification(
-          id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-          title: 'AgriSense Care: ${schedule.activity}',
-          body: schedule.notes.isNotEmpty 
-              ? schedule.notes 
-              : 'Waktunya ${schedule.activity} untuk tanaman Anda.',
-          scheduledDate: scheduledDate,
+        await NotificationHelper.scheduleCare(
+          scheduleId: scheduleId,
+          plantName: plantName,
+          schedule: schedule,
         );
       } catch (e) {
         debugPrint('⚠️ Gagal menjadwalkan notifikasi: $e');
@@ -175,6 +149,7 @@ class PlantProvider extends ChangeNotifier {
   Future<bool> deleteSchedule(String plantId, String scheduleId) async {
     try {
       await _repository.deleteSchedule(plantId, scheduleId);
+      await NotificationHelper.cancelSchedule(scheduleId); // ⭐ BARU
       return true;
     } catch (e) {
       _errorMessage = 'Gagal hapus jadwal: $e';
@@ -183,8 +158,49 @@ class PlantProvider extends ChangeNotifier {
     }
   }
 
+  /// ⭐ BARU: sinkronkan ulang semua notifikasi dengan data Firestore.
+  /// Dipanggil saat Home dibuka (memperbarui jadwal "Every X days" dan pulih setelah login ulang).
+  Future<void> rescheduleAllNotifications() async {
+    try {
+      if (!await NotificationHelper.areEnabled()) return;
+      final items = await _repository.getAllSchedules();
+      for (final item in items) {
+        await NotificationHelper.scheduleCare(
+          scheduleId: item.schedule.id,
+          plantName: item.plant.name,
+          schedule: item.schedule,
+        );
+      }
+    } catch (e) {
+      debugPrint('⚠️ rescheduleAll: $e');
+    }
+  }
+
+  // ==========================================
+  // CONDITION
+  // ==========================================
+  Future<bool> updateCondition(
+    String plantId,
+    String? photoBase64,
+    String note,
+  ) async {
+    try {
+      await _repository.updateCondition(plantId, photoBase64, note);
+      return true;
+    } catch (e) {
+      _errorMessage = 'Gagal update kondisi: $e';
+      debugPrint('❌ updateCondition: $e');
+      notifyListeners();
+      return false;
+    }
+  }
+
+
   Future<bool> toggleScheduleStatus(
-      String plantId, String scheduleId, bool isCompleted) async {
+    String plantId,
+    String scheduleId,
+    bool isCompleted,
+  ) async {
     try {
       await _repository.toggleScheduleStatus(plantId, scheduleId, isCompleted);
       return true;

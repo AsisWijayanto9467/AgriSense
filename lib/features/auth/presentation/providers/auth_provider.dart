@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../../../core/utils/notification_helper.dart';
 import '../../data/auth_repository.dart';
 import '../../domain/app_user.dart';
 
@@ -32,32 +32,34 @@ class AuthProvider extends ChangeNotifier {
       if (fbUser == null) {
         _status = AuthStatus.unauthenticated;
         _user = null;
-      } else {
-        _status = AuthStatus.authenticated;
-        _user = AppUser.fromFirebaseUser(fbUser);
-
-        // ⭐ Muat photoBase64 & displayName dari Firestore
-        try {
-          final doc = await FirebaseFirestore.instance
-              .collection('users')
-              .doc(fbUser.uid)
-              .get();
-          final data = doc.data();
-          final profile = data?['profile'] as Map<String, dynamic>?;
-          final b64 = profile?['photoBase64'] as String?;
-          if (b64 != null && b64.isNotEmpty) {
-            _user = _user?.copyWith(photoBase64: b64);
-          }
-          final fsName = profile?['displayName'] as String?;
-          if (fsName != null && fsName.isNotEmpty) {
-            _user = _user?.copyWith(displayName: fsName);
-          }
-        } catch (e) {
-          debugPrint('⚠️ Gagal load profile dari Firestore: $e');
-        }
+        notifyListeners();
+        return;
       }
-      notifyListeners();
+
+      _status = AuthStatus.authenticated;
+      _user = AppUser.fromFirebaseUser(fbUser);
+      notifyListeners(); // tampilkan dulu, lalu lengkapi profil
+
+      await _loadProfile(fbUser.uid);
     });
+  }
+
+  Future<void> _loadProfile(String uid) async {
+    try {
+      final profile = await _repository.fetchProfile(uid);
+      // pastikan user belum berganti/logout selama menunggu
+      if (_user == null || _user!.uid != uid) return;
+
+      final b64 = profile.photoBase64;
+      final name = profile.displayName;
+      _user = _user!.copyWith(
+        photoBase64: (b64 != null && b64.isNotEmpty) ? b64 : null,
+        displayName: (name != null && name.isNotEmpty) ? name : null,
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('⚠️ Gagal load profile dari Firestore: $e');
+    }
   }
 
   Future<bool> register({
@@ -88,7 +90,9 @@ class AuthProvider extends ChangeNotifier {
   }) async {
     _setLoading(true);
     try {
-      _user = await _repository.login(email: email, password: password);
+      // ⭐ Jangan menimpa _user di sini; listener authStateChanges
+      // yang mengisi user + foto dari Firestore (menghindari race).
+      await _repository.login(email: email, password: password);
       _errorMessage = null;
       return true;
     } on FirebaseAuthException catch (e) {
@@ -103,6 +107,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await NotificationHelper.cancelAll(); // ⭐ BARU
     await _repository.logout();
     _user = null;
     _status = AuthStatus.unauthenticated;
@@ -141,7 +146,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // ⭐ Update foto — terima Uint8List (Base64)
   Future<bool> updatePhoto(Uint8List bytes) async {
     _setLoading(true);
     try {

@@ -1,15 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_ai/firebase_ai.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
-
-enum _AiStatus { checking, connected, failed }
-
-class _Msg {
-  final String text;
-  final bool isUser;
-  final bool isError;
-  const _Msg(this.text, {required this.isUser, this.isError = false});
-}
+import '../../data/chatbot_api.dart';
+import '../../domain/chat_message.dart';
 
 class ChatbotScreen extends StatefulWidget {
   const ChatbotScreen({super.key});
@@ -19,394 +13,470 @@ class ChatbotScreen extends StatefulWidget {
 }
 
 class _ChatbotScreenState extends State<ChatbotScreen> {
-  static const _modelName = 'gemini-2.5-flash';
+  final TextEditingController _msgCtrl = TextEditingController();
+  final ScrollController _scrollCtrl = ScrollController();
+  final _api = ChatbotApi();
 
-  final _inputCtrl = TextEditingController();
-  final _scrollCtrl = ScrollController();
-  final List<_Msg> _messages = [];
+  final List<ChatMessage> _messages = [];
+  bool _isLoading = false;
 
-  late final GenerativeModel _model;
-  late ChatSession _chat;
-
-  _AiStatus _status = _AiStatus.checking;
-  String _statusDetail = '';
-  bool _isSending = false;
+  final List<String> _suggestions = [
+    'How do I care for my chili plants?',
+    'Why are my plant leaves turning yellow?',
+    'When should I fertilize my plants?',
+    'How often should I check soil moisture?',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _model = FirebaseAI.googleAI().generativeModel(
-      model: _modelName,
-      systemInstruction: Content.system(
-        'Kamu adalah asisten pertanian AgriSense. '
-        'Jawab singkat, jelas, dan dalam Bahasa Indonesia.',
-      ),
-    );
-    _chat = _model.startChat();
-    _checkConnection();
+    _messages.add(ChatMessage(
+      text: 'Hi there! I\'m **AgriSense AI**. I\'m ready to help with your garden. '
+          'Ask me about **watering**, **fertilizing**, **pest control**, '
+          'or anything about plant care! 🌱',
+      isUser: false,
+      timestamp: DateTime.now(),
+    ));
   }
 
   @override
   void dispose() {
-    _inputCtrl.dispose();
+    _msgCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
   }
 
-  // ===== TES KONEKSI KE AI =====
-  Future<void> _checkConnection() async {
-    setState(() {
-      _status = _AiStatus.checking;
-      _statusDetail = '';
-    });
-    try {
-      final res = await _model.generateContent(
-        [Content.text('Balas dengan satu kata saja: halo')],
-      );
-      debugPrint('✅ Gemini OK: ${res.text}');
-      if (!mounted) return;
-      setState(() {
-        _status = _AiStatus.connected;
-        _statusDetail = 'Respons tes: ${(res.text ?? '-').trim()}';
-      });
-    } catch (e) {
-      debugPrint('❌ Gemini gagal: $e');
-      if (!mounted) return;
-      setState(() {
-        _status = _AiStatus.failed;
-        _statusDetail = e.toString();
-      });
-    }
-  }
+  Future<void> _sendMessage({String? suggestedText}) async {
+    if (_isLoading) return;
 
-  // ===== KIRIM PESAN =====
-  Future<void> _send() async {
-    final text = _inputCtrl.text.trim();
-    if (text.isEmpty || _isSending) return;
+    final text = (suggestedText ?? _msgCtrl.text).trim();
+    if (text.isEmpty) return;
 
-    _inputCtrl.clear();
     setState(() {
-      _messages.add(_Msg(text, isUser: true));
-      _isSending = true;
+      _messages.add(ChatMessage(
+        text: text,
+        isUser: true,
+        timestamp: DateTime.now(),
+      ));
+      _isLoading = true;
+      _msgCtrl.clear();
     });
     _scrollToBottom();
 
-    try {
-      final res = await _chat.sendMessage(Content.text(text));
-      if (!mounted) return;
-      setState(() {
-        _messages.add(_Msg(res.text ?? '(Tidak ada respons)', isUser: false));
-        _status = _AiStatus.connected;
-      });
-    } catch (e) {
-      debugPrint('❌ Chat gagal: $e');
-      if (!mounted) return;
-      setState(() {
-        _messages.add(_Msg('Gagal: $e', isUser: false, isError: true));
-      });
-    } finally {
-      if (mounted) {
-        setState(() => _isSending = false);
-        _scrollToBottom();
-      }
-    }
+    await _fetchReply(text);
   }
 
-  void _resetChat() {
-    setState(() {
-      _messages.clear();
-      _chat = _model.startChat();
-    });
+  Future<void> _fetchReply(String text) async {
+    try {
+      final reply = await _api.sendMessage(text: text);
+      if (!mounted) return;
+      setState(() {
+        _messages.add(ChatMessage(
+          text: reply,
+          isUser: false,
+          timestamp: DateTime.now(),
+        ));
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('🔴 Chatbot Error: $e');
+      String userMessage;
+      if (e.toString().contains('429')) {
+        userMessage =
+            '⚠️ Terlalu banyak permintaan. Mohon tunggu **1-2 menit** lalu coba lagi.';
+      } else if (e.toString().contains('401') ||
+          e.toString().contains('403')) {
+        userMessage = '⚠️ **API Key Groq bermasalah**. Periksa kembali key Anda.';
+      } else if (e.toString().contains('503')) {
+        userMessage = '⚠️ Server AI sedang sibuk. Mohon tunggu sebentar.';
+      } else {
+        userMessage = '⚠️ Terjadi kesalahan koneksi. Coba lagi nanti.';
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _messages.add(ChatMessage(
+          text: userMessage,
+          isUser: false,
+          timestamp: DateTime.now(),
+        ));
+        _isLoading = false;
+      });
+    }
+    _scrollToBottom();
   }
 
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollCtrl.hasClients) return;
-      _scrollCtrl.animateTo(
-        _scrollCtrl.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-      );
+      if (_scrollCtrl.hasClients) {
+        _scrollCtrl.animateTo(
+          _scrollCtrl.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        children: [
-          _buildHeader(),
-          _buildStatusBanner(),
-          Expanded(child: _buildMessages()),
-          _buildInputBar(),
-        ],
-      ),
-    );
-  }
-
-  // ===== HEADER =====
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-      child: Row(
-        children: [
-          const Icon(Icons.smart_toy, size: 28, color: AppColors.primary),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'AI Chatbot',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.onSurface,
-              ),
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 1,
+        title: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                  color: AppColors.primary, shape: BoxShape.circle),
+              child: const Icon(Icons.smart_toy,
+                  color: Colors.white, size: 22),
             ),
-          ),
-          IconButton(
-            tooltip: 'Percakapan baru',
-            icon: const Icon(Icons.refresh, color: AppColors.onSurfaceVariant),
-            onPressed: _messages.isEmpty ? null : _resetChat,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ===== INDIKATOR STATUS KONEKSI =====
-  Widget _buildStatusBanner() {
-    late final Color color;
-    late final IconData icon;
-    late final String title;
-
-    switch (_status) {
-      case _AiStatus.checking:
-        color = AppColors.onSurfaceVariant;
-        icon = Icons.sync;
-        title = 'Menghubungkan ke AI...';
-        break;
-      case _AiStatus.connected:
-        color = AppColors.primary;
-        icon = Icons.check_circle;
-        title = 'AI terhubung ($_modelName)';
-        break;
-      case _AiStatus.failed:
-        color = AppColors.error;
-        icon = Icons.error;
-        title = 'AI gagal terhubung';
-        break;
-    }
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.4)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _status == _AiStatus.checking
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Icon(icon, size: 18, color: color),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
+            const SizedBox(width: 12),
+            const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
-                if (_statusDetail.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      _statusDetail,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                Text('AgriSense AI',
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.onSurface)),
+                Text('Your Smart Plant Care Assistant',
+                    style: TextStyle(
+                        fontSize: 11, color: AppColors.secondary)),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          Container(
+            margin: const EdgeInsets.only(right: 16),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+                color: AppColors.healthyContainer,
+                borderRadius: BorderRadius.circular(999)),
+            child: const Row(
+              children: [
+                Icon(Icons.circle, size: 8, color: AppColors.healthy),
+                SizedBox(width: 4),
+                Text('Online',
+                    style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.onSurfaceVariant,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.onHealthyContainer)),
+              ],
+            ),
+          )
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                controller: _scrollCtrl,
+                padding: const EdgeInsets.all(16),
+                itemCount:
+                    _messages.length + (_messages.length == 1 ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == 1 && _messages.length == 1) {
+                    return _buildSuggestedQuestions();
+                  }
+                  final msg = _messages[index];
+                  return _buildMessageBubble(msg);
+                },
+              ),
+            ),
+            if (_isLoading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Center(
+                    child: CircularProgressIndicator(
+                        color: AppColors.primary)),
+              ),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              decoration: const BoxDecoration(
+                color: AppColors.background,
+                border:
+                    Border(top: BorderSide(color: AppColors.outlineVariant)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _msgCtrl,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendMessage(),
+                      decoration: InputDecoration(
+                        hintText: 'Ask AgriSense AI...',
+                        hintStyle: const TextStyle(
+                            fontSize: 14,
+                            color: AppColors.onSurfaceVariant),
+                        filled: true,
+                        fillColor: AppColors.surface,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(999),
+                            borderSide: const BorderSide(
+                                color: AppColors.outline)),
+                        enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(999),
+                            borderSide: const BorderSide(
+                                color: AppColors.outline)),
+                        focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(999),
+                            borderSide: const BorderSide(
+                                color: AppColors.primary, width: 1.5)),
                       ),
                     ),
                   ),
-              ],
-            ),
-          ),
-          if (_status != _AiStatus.checking)
-            InkWell(
-              onTap: _checkConnection,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Icon(Icons.refresh, size: 18, color: color),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: _isLoading ? null : () => _sendMessage(),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: _isLoading
+                            ? AppColors.surfaceContainer
+                            : AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.send,
+                          color: _isLoading
+                              ? AppColors.onSurfaceVariant
+                              : Colors.white,
+                          size: 20),
+                    ),
+                  ),
+                ],
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  // ===== DAFTAR PESAN =====
-  Widget _buildMessages() {
-    if (_messages.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text(
-            'Tanyakan apa saja seputar pertanian,\nmisalnya: "Kenapa daun cabai saya menguning?"',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.onSurfaceVariant),
-          ),
+          ],
         ),
-      );
-    }
-
-    return ListView.builder(
-      controller: _scrollCtrl,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: _messages.length + (_isSending ? 1 : 0),
-      itemBuilder: (context, i) {
-        if (i == _messages.length) return const _TypingBubble();
-        return _Bubble(msg: _messages[i]);
-      },
-    );
-  }
-
-  // ===== INPUT =====
-  Widget _buildInputBar() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(top: BorderSide(color: AppColors.outlineVariant)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _inputCtrl,
-              minLines: 1,
-              maxLines: 4,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => _send(),
-              decoration: InputDecoration(
-                hintText: 'Tulis pertanyaan...',
-                hintStyle: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.onSurfaceVariant,
-                ),
-                filled: true,
-                fillColor: AppColors.surface,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: AppColors.outline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: const BorderSide(color: AppColors.outline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide:
-                      const BorderSide(color: AppColors.primary, width: 1.5),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          IconButton(
-            onPressed: _isSending ? null : _send,
-            icon: const Icon(Icons.send_rounded),
-            color: AppColors.primary,
-          ),
-        ],
       ),
     );
   }
-}
 
-// ===== BUBBLE CHAT =====
-class _Bubble extends StatelessWidget {
-  final _Msg msg;
-  const _Bubble({required this.msg});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildMessageBubble(ChatMessage msg) {
     final isUser = msg.isUser;
-    final bg = msg.isError
-        ? AppColors.error.withOpacity(0.1)
-        : isUser
-            ? AppColors.primary
-            : AppColors.surface;
-    final fg = msg.isError
-        ? AppColors.error
-        : isUser
-            ? Colors.white
-            : AppColors.onSurface;
+    final timeStr = DateFormat('HH:mm a').format(msg.timestamp);
 
-    return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.78,
-        ),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(isUser ? 16 : 4),
-            bottomRight: Radius.circular(isUser ? 4 : 16),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment:
+            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        children: [
+          if (!isUser)
+            Container(
+              width: 32,
+              height: 32,
+              margin: const EdgeInsets.only(right: 8, top: 4),
+              decoration: const BoxDecoration(
+                  color: AppColors.primaryContainer,
+                  shape: BoxShape.circle),
+              child: const Icon(Icons.eco,
+                  size: 18, color: AppColors.primary),
+            ),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isUser ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(isUser ? 16 : 4),
+                  topRight: Radius.circular(isUser ? 4 : 16),
+                  bottomLeft: const Radius.circular(16),
+                  bottomRight: const Radius.circular(16),
+                ),
+                border: isUser
+                    ? null
+                    : Border.all(color: AppColors.outlineVariant),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2)),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (msg.text.isNotEmpty)
+                    // Render markdown untuk pesan AI
+                    isUser
+                        ? Text(
+                            msg.text,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.white,
+                              height: 1.4,
+                            ),
+                          )
+                        : MarkdownBody(
+                            data: msg.text,
+                            selectable: true,
+                            styleSheet: _buildMarkdownStyle(),
+                          ),
+                  const SizedBox(height: 4),
+                  Text(
+                    timeStr,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: isUser
+                          ? AppColors.primaryContainer
+                          : AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          border: isUser ? null : Border.all(color: AppColors.outlineVariant),
-        ),
-        child: SelectableText(
-          msg.text,
-          style: TextStyle(fontSize: 14, height: 1.4, color: fg),
-        ),
+        ],
       ),
     );
   }
-}
 
-class _TypingBubble extends StatelessWidget {
-  const _TypingBubble();
+  // Style khusus untuk markdown
+  MarkdownStyleSheet _buildMarkdownStyle() {
+    return MarkdownStyleSheet(
+      p: const TextStyle(
+        fontSize: 14,
+        color: AppColors.onSurface,
+        height: 1.5,
+      ),
+      strong: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.bold,
+        color: AppColors.onSurface,
+      ),
+      em: const TextStyle(
+        fontSize: 14,
+        fontStyle: FontStyle.italic,
+        color: AppColors.onSurface,
+      ),
+      h1: const TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        color: AppColors.primary,
+        height: 1.4,
+      ),
+      h2: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: AppColors.primary,
+        height: 1.4,
+      ),
+      h3: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: AppColors.onSurface,
+        height: 1.4,
+      ),
+      listBullet: const TextStyle(
+        fontSize: 14,
+        color: AppColors.primary,
+        fontWeight: FontWeight.bold,
+      ),
+      listBulletPadding: const EdgeInsets.only(right: 8),
+      code: const TextStyle(
+        fontSize: 12,
+        backgroundColor: AppColors.surfaceContainer,
+        color: AppColors.primary,
+        fontFamily: 'monospace',
+      ),
+      codeblockDecoration: BoxDecoration(
+        color: AppColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      codeblockPadding: const EdgeInsets.all(8),
+      blockSpacing: 8,
+      tableHead: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.bold,
+        color: AppColors.onSurface,
+      ),
+      tableBody: const TextStyle(
+        fontSize: 12,
+        color: AppColors.onSurface,
+      ),
+      tableBorder: TableBorder.all(
+        color: AppColors.outlineVariant,
+        width: 1,
+      ),
+      tableCellsPadding: const EdgeInsets.all(8),
+      blockquote: const TextStyle(
+        fontSize: 13,
+        fontStyle: FontStyle.italic,
+        color: AppColors.onSurfaceVariant,
+      ),
+      blockquoteDecoration: const BoxDecoration(
+        color: AppColors.surfaceContainer,
+        border: Border(
+          left: BorderSide(color: AppColors.primary, width: 3),
+        ),
+      ),
+      blockquotePadding: const EdgeInsets.all(8),
+      a: const TextStyle(
+        fontSize: 14,
+        color: AppColors.primary,
+        decoration: TextDecoration.underline,
+      ),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.outlineVariant),
-        ),
-        child: const SizedBox(
-          width: 16,
-          height: 16,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
+  Widget _buildSuggestedQuestions() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 40, bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Suggested questions',
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          ..._suggestions.map((s) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: InkWell(
+                  onTap: _isLoading
+                      ? null
+                      : () => _sendMessage(suggestedText: s),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.outline),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                            child: Text(s,
+                                style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primary))),
+                        const Icon(Icons.arrow_forward,
+                            size: 16, color: AppColors.secondary),
+                      ],
+                    ),
+                  ),
+                ),
+              )),
+        ],
       ),
     );
   }

@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/utils/notification_helper.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../my_plant/presentation/providers/plant_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,21 +15,110 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen>
+    with WidgetsBindingObserver {
   bool _uploading = false;
 
-  bool _careReminder = true;
-  bool _growthReminder = true;
-  bool _healthNotif = true;
-  bool _generalNotif = false;
+  // ⭐ Status notifikasi
+  bool _notifOn = false; // izin sistem && switch app
+  bool _alarmOn = true;
+  bool _notifBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadNotifState();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Kembali dari Pengaturan HP: baca ulang status izin
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _loadNotifState();
+  }
+
+  Future<void> _loadNotifState() async {
+    final system = await NotificationHelper.areEnabled();
+    final appPref = await NotificationHelper.getNotificationsPref();
+    final alarm = await NotificationHelper.getAlarmPref();
+    if (!mounted) return;
+    setState(() {
+      _notifOn = system && appPref;
+      _alarmOn = alarm;
+    });
+  }
+
+  void _snack(String msg, {bool error = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: error ? AppColors.error : null,
+      ),
+    );
+  }
+
+  Future<void> _toggleNotifications(bool value) async {
+    if (_notifBusy) return;
+    setState(() => _notifBusy = true);
+    try {
+      if (value) {
+        var granted = await NotificationHelper.areEnabled();
+        if (!granted) granted = await NotificationHelper.requestPermissions();
+        if (!granted) {
+          _snack('Izin notifikasi ditolak. Aktifkan lewat Pengaturan HP.',
+              error: true);
+          return;
+        }
+        await NotificationHelper.setNotificationsPref(true);
+        if (!mounted) return;
+        setState(() => _notifOn = true);
+        await context.read<PlantProvider>().rescheduleAllNotifications();
+        _snack('Notifikasi diaktifkan');
+      } else {
+        await NotificationHelper.setNotificationsPref(false);
+        await NotificationHelper.cancelAll();
+        if (!mounted) return;
+        setState(() => _notifOn = false);
+        _snack('Notifikasi dimatikan');
+      }
+    } finally {
+      if (mounted) setState(() => _notifBusy = false);
+    }
+  }
+
+  Future<void> _toggleAlarm(bool value) async {
+    if (_notifBusy) return;
+    setState(() => _notifBusy = true);
+    try {
+      await NotificationHelper.setAlarmPref(value);
+      if (!mounted) return;
+      setState(() => _alarmOn = value);
+      if (value) {
+        await context.read<PlantProvider>().rescheduleAllNotifications();
+        _snack('Alarm perawatan diaktifkan');
+      } else {
+        await NotificationHelper.cancelAll();
+        _snack('Alarm perawatan dimatikan');
+      }
+    } finally {
+      if (mounted) setState(() => _notifBusy = false);
+    }
+  }
 
   // ⭐ Upload foto via Base64 (tanpa Storage)
   Future<void> _pickAndUploadPhoto() async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 50,     // kompres di sisi picker
-      maxWidth: 512,        // batasi dimensi
+      imageQuality: 50,
+      maxWidth: 512,
       maxHeight: 512,
     );
     if (picked == null) return;
@@ -38,35 +128,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final bytes = await picked.readAsBytes();
 
       if (bytes.length > 700 * 1024) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Foto terlalu besar. Pilih foto lain.'),
-            backgroundColor: AppColors.error,
-          ),
-        );
+        _snack('Foto terlalu besar. Pilih foto lain.', error: true);
         return;
       }
 
       final auth = context.read<AuthProvider>();
       final ok = await auth.updatePhoto(bytes);
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(ok ? 'Foto profil diperbarui' : 'Gagal upload'),
-          backgroundColor: ok ? AppColors.success : AppColors.error,
-        ),
-      );
+      _snack(ok ? 'Foto profil diperbarui' : 'Gagal upload', error: !ok);
     } catch (e) {
       debugPrint('❌ pickAndUploadPhoto: $e');
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gagal: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      _snack('Gagal: $e', error: true);
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -92,13 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () async {
               Navigator.pop(ctx);
               final ok = await auth.updateDisplayName(ctrl.text.trim());
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(ok ? 'Nama diperbarui' : 'Gagal update'),
-                  backgroundColor: ok ? AppColors.success : AppColors.error,
-                ),
-              );
+              _snack(ok ? 'Nama diperbarui' : 'Gagal update', error: !ok);
             },
             child: const Text('Simpan'),
           ),
@@ -129,7 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
       ),
     );
-    if (confirm == true) {
+    if (confirm == true && mounted) {
       await context.read<AuthProvider>().logout();
     }
   }
@@ -248,6 +313,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           displayName,
@@ -257,6 +323,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                             color: AppColors.onSurface,
+                            height: 1.2,
                           ),
                         ),
                         Text(
@@ -266,9 +333,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.onSurfaceVariant,
+                            height: 1.2,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6), // ⭐ sebelumnya 8 + padding tap target
                         OutlinedButton.icon(
                           onPressed: _editName,
                           icon: const Icon(Icons.edit, size: 14),
@@ -281,6 +349,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 4),
                             minimumSize: const Size(0, 28),
+                            // ⭐ hilangkan area sentuh 48px yang membuat jarak terlihat besar
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            visualDensity: VisualDensity.compact,
                             shape: const StadiumBorder(),
                           ),
                         ),
@@ -292,54 +363,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 20),
 
-            // ===== GARDEN SETTINGS =====
-            const _SectionLabel('Garden Settings'),
-            const SizedBox(height: 8),
-            _SectionCard(
-              children: [
-                _SettingTile(
-                  icon: Icons.location_on_outlined,
-                  iconBg: AppColors.primaryContainer,
-                  iconColor: AppColors.primary,
-                  title: 'Garden Location',
-                  subtitle: 'Sleman, Yogyakarta',
-                  onTap: () {},
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
             // ===== NOTIFICATION =====
             const _SectionLabel('Notification Preferences'),
             const SizedBox(height: 8),
             _SectionCard(
               children: [
                 _SwitchTile(
-                  icon: Icons.water_drop_outlined,
-                  title: 'Care Reminders',
-                  value: _careReminder,
-                  onChanged: (v) => setState(() => _careReminder = v),
-                ),
-                const Divider(height: 1, color: AppColors.outlineVariant),
-                _SwitchTile(
-                  icon: Icons.trending_up,
-                  title: 'Growth Reminders',
-                  value: _growthReminder,
-                  onChanged: (v) => setState(() => _growthReminder = v),
-                ),
-                const Divider(height: 1, color: AppColors.outlineVariant),
-                _SwitchTile(
-                  icon: Icons.health_and_safety_outlined,
-                  title: 'Plant Health Notifications',
-                  value: _healthNotif,
-                  onChanged: (v) => setState(() => _healthNotif = v),
-                ),
-                const Divider(height: 1, color: AppColors.outlineVariant),
-                _SwitchTile(
                   icon: Icons.notifications_outlined,
-                  title: 'General Notifications',
-                  value: _generalNotif,
-                  onChanged: (v) => setState(() => _generalNotif = v),
+                  title: 'Notifications',
+                  subtitle: 'Izinkan AgriSense menampilkan notifikasi',
+                  value: _notifOn,
+                  onChanged: _notifBusy ? null : _toggleNotifications,
+                ),
+                const Divider(height: 1, color: AppColors.outlineVariant),
+                _SwitchTile(
+                  icon: Icons.alarm,
+                  title: 'Care Reminder Alarms',
+                  subtitle: _notifOn
+                      ? 'Alarm menyiram, memupuk, dan perawatan lainnya'
+                      : 'Aktifkan Notifications terlebih dahulu',
+                  value: _notifOn && _alarmOn,
+                  onChanged:
+                      (_notifOn && !_notifBusy) ? _toggleAlarm : null,
                 ),
               ],
             ),
@@ -416,7 +461,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 // ============================================================
-// WIDGET BANTU (tidak berubah)
+// WIDGET BANTU
 // ============================================================
 class _SectionLabel extends StatelessWidget {
   final String text;
@@ -541,14 +586,16 @@ class _SettingTile extends StatelessWidget {
 class _SwitchTile extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String? subtitle;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged; // null = nonaktif
 
   const _SwitchTile({
     required this.icon,
     required this.title,
     required this.value,
     required this.onChanged,
+    this.subtitle,
   });
 
   @override
@@ -568,14 +615,27 @@ class _SwitchTile extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.onSurface,
-                letterSpacing: 0.2,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.onSurface,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
             ),
           ),
           Switch(
